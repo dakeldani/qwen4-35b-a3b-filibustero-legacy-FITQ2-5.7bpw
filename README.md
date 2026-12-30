@@ -2,7 +2,7 @@
 
 ![filibustero-legacy](./filibustero-legacy-banner.webp)
 
-Staged recipe for the default weight **https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw** on the pinned `0xWhiteMage/TensorFold` CUDA engine (`eefe98f7`, branch `serve/kearuga-qwen4-fitq2-dflash2`). Target: bab (GB10, CUDA 13.0). No tofu lane config was created; `~/.tofu` is untouched.
+Serving recipe for the default weight **https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw** on the pinned `0xWhiteMage/TensorFold` CUDA engine (`eefe98f7`, branch `serve/kearuga-qwen4-fitq2-dflash2`). Target: NVIDIA GB10, CUDA 13.0.
 
 ## Model
 
@@ -19,9 +19,9 @@ Full card: https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FIT
 
 | Item | Path |
 |---|---|
-| Recipe (HEAD `9c9c533`, `.git` removed) | `~/.runners/filibustero-cyber-red-fitq2` |
+| Recipe | this repo |
 | Pinned engine + 2 patches | `TensorFold/` @ `eefe98f7`, `patches/*.patch`, `patches/apply.sh` |
-| Engine binary | `TensorFold/zig-out/native/bin/tensorfold-native` (RC=0 clean build) |
+| Engine binary | `TensorFold/zig-out/native/bin/tensorfold-native` |
 | Grammar shared library | `TensorFold/zig-out/native/lib/libtfgrammar.so` (3.0 MB) |
 | Verified tokenizer assets | `TensorFold/zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/{tokenizer.json,chat_template.jinja}` (SHA-256 verified) |
 | FITQ2 pack (44G, 5.70 bpw) | `models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw` ← [https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw](https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw) |
@@ -30,18 +30,18 @@ Full card: https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FIT
 
 ## Setup (from scratch)
 
-1. Clone `https://github.com/dakeldani/fitq2-qwen4-tensorfold` and remove `.git` (`git checkout --detach 9c9c533 && rm -rf .git`). `serve.sh` sha256: `d6afb2096f0d486bdfda2ce5a9cdd2279be5d126c7adef0c678724bb3094b917`.
-2. Install Zig 0.17.0 (not present on bab): `~/.local/opt/zig-aarch64-linux-0.17.0`, symlinked to `~/.local/bin/zig`.
+1. Clone this repo (`https://github.com/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw`) into your serving directory.
+2. Install Zig 0.17.0 and put `zig` on `PATH`.
 3. Clone `https://github.com/0xWhiteMage/TensorFold` (`-b serve/kearuga-qwen4-fitq2-dflash2`) into `TensorFold/` and check out `eefe98f7`.
 4. Apply the recipe patches (`patches/apply.sh` → `0001-qwen4-allow-root-use-cache.patch` + `0002-qwen4-cuda-fq4p5.patch`) and build:
 
    ```bash
-   cd TensorFold && PATH=$HOME/.local/bin:$PATH zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
+   cd TensorFold && zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
    ```
 
-   Build takes ~10 min on bab (CUDA kernel codegen); run it detached.
+   CUDA kernel codegen takes ~10 min; run it detached.
 5. Fetch `tokenizer.json` and `chat_template.jinja` from `Qwen/Qwen4-35B-A3B/tokenizer-compat/` and verify both SHA-256 hashes from `tensorfold/tokenizers/qwen4-ultra/MANIFEST.sha256`, then copy into `TensorFold/zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/`. Also copy both files into `models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw/` so the engine's tokenizer loader takes the direct path and skips its `tokenizer_config.json` digest pin (which otherwise disagrees with the FITQ manifest's `source_files` hash).
-6. Build `libtfgrammar.so` from xgrammar v0.2.8 + dlpack @ `bbd2f4d3` with `zig build grammar -Dxgrammar=/tmp/fitq2-xgrammar`.
+6. Build `libtfgrammar.so` from xgrammar v0.2.8 + dlpack @ `bbd2f4d3` with `zig build grammar -Dxgrammar=<xgrammar checkout>`.
 7. Download the default weight from https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw and the drafter:
 
    ```bash
@@ -49,16 +49,16 @@ Full card: https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FIT
    hf download RadixArk/Qwen4-35B-A3B-Dflash2 --local-dir models/dflash2-radixark-bf16
    ```
 
-   Then verify: `python -m fitq.cli verify models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw` (requires installed `fitq`; `~/src/fitq` + `~/.venvs/fitq` on bab).
+   Then verify: `python -m fitq.cli verify models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw` (requires the `fitq` package).
 8. Copy `.env.example` to `.env`, set `TF_QWEN4_DFLASH_VOCAB=0` and a non-empty `TENSORFOLD_API_KEY` for non-loopback binds, then `./serve.sh`. There is **no dry-run flag**: `serve.sh` validates inputs and `exec`s `tensorfold-native` directly.
 
-## Validation (2026-12-30, bab)
+## Validation (2026-12-30, NVIDIA GB10)
 
 - `fitq verify`: PASS — 32,468 tensors, 193,463,152 scales, 5.70 bpw, 46.795 GB (46,794,806,621 B), manifest `6dfa29bd…`, 415 `fq4p5` tensors.
 - `/v1/models`: `{"id": "tofu", ...}`; `POST /v1/chat/completions` reply `"ready"` (30 prompt tokens, 2 completion tokens, 0 reasoning tokens with `chat_template_kwargs: {"enable_thinking": false}`).
 - Server loaded in 28.1s with 131072 context, 4 lanes, DFlash2 + copy drafts, prompt cache; existing patches `0001`/`0002` and `TF_QWEN4_DFLASH_VOCAB=0` sufficed.
 
-## sparkDash benchmarks (2026-12-30, `tofu` → `192.168.50.150:9000`)
+## sparkDash benchmarks (2026-12-30, NVIDIA GB10, port 9000)
 
 sparkDash v2.95.0, greedy temp 0, thinking off for decode/prefill, 256 new tokens, 131072 context.
 
@@ -90,7 +90,7 @@ sparkDash v2.95.0, greedy temp 0, thinking off for decode/prefill, 256 new token
 | gsm8k | 186 / 188 | 98.9 | 96.2–99.7 | |
 | mmlupro | 219 / 300 | 85.9 | 81.1–89.6 | budget-limited |
 
-Combined over those five categories: 925 / 1038 (89.1%). Raw report: `sparkdash-report.json` in `/tmp/fitq2-legacy-sparkdash` on tofu.
+Combined over those five categories: 925 / 1038 (89.1%).
 
 ## Known failure modes
 
