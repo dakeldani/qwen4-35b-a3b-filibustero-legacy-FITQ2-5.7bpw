@@ -10,7 +10,7 @@
   <br><br>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0" /></a>
   <a href="#key-optimizations"><img src="https://img.shields.io/badge/CUDA-13.0_%7C_DGX_Spark_(sm__121)-76B900.svg" alt="CUDA 13.0 DGX Spark sm_121" /></a>
-  <a href="#performance"><img src="https://img.shields.io/badge/Context-512K_Default_%7C_FP8_KV-orange.svg" alt="Context 512K Default, FITQ2 KV" /></a>
+  <a href="#performance"><img src="https://img.shields.io/badge/Context-512K_Default_%7C_FITQ2_KV-orange.svg" alt="Context 512K Default, FITQ2 KV" /></a>
 </p> 
 
 ![filibustero-legacy](./assets/filibustero-legacy-banner.webp)
