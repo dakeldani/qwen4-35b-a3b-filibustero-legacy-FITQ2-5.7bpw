@@ -13,7 +13,7 @@
 
 # qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw
 
-![filibustero-legacy](./filibustero-legacy-banner.webp)
+![filibustero-legacy](./assets/filibustero-legacy-banner.webp)
 
 Serving recipe for the default weight **https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw** on the pinned `0xWhiteMage/TensorFold` CUDA engine (`eefe98f7`, branch `serve/kearuga-qwen4-fitq2-dflash2`). Target: NVIDIA GB10, CUDA 13.0.
 
