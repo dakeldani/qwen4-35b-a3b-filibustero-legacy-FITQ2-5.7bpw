@@ -62,7 +62,7 @@ export TENSORFOLD_API_KEY=...
 ./serve.sh
 ```
 
-`.env` sets `PACK_DIR=models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw`, `DRAFTER_DIR=models/dflash2-radixark-bf16`, `MODE=balanced`, `HOST=0.0.0.0`, `PORT=9000`, `MODEL_NAME=tofu` (served id), `TEMPERATURE=0`, `TF_QWEN4_DFLASH_VOCAB=0`, and the Qwen4/FITQ2 knobs. The `balanced` default is `PARALLEL=4`, `CONTEXT=524288` (512K); that is the maximum safe 4-stream setting on 123 GiB unified (~94 GiB before activation scratch vs a ~109.5 GiB admission grant). The measured benchmarks below used `CONTEXT=131072` override.
+`.env` sets `PACK_DIR=models/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw`, `DRAFTER_DIR=models/dflash2-radixark-bf16`, `MODE=balanced`, `HOST=0.0.0.0`, `PORT=9000`, `MODEL_NAME=tofu` (served id), `TEMPERATURE=0`, `TF_QWEN4_DFLASH_VOCAB=0`, and the Qwen4/FITQ2 knobs. The `balanced` default is `PARALLEL=4`, `CONTEXT=524288` (512K); `single` and `math` default to `PARALLEL=1`, `CONTEXT=1048576` (1M). Both fit GB10's ~109.5 GiB admission grant before activation scratch. The measured benchmarks below used `CONTEXT=131072` override.
 
 ## Validation
 

@@ -1,3 +1,16 @@
+<p align="center">
+  <sub>by <a href="https://x.com/dakeldani">dakeldani</a></sub>
+  <br>
+  <sub><b>Recipe v1.0.0</b> · 2026-12-30</sub>
+  <br><br>
+  <a href="https://github.com/sponsors/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Sponsor%20me%20on%20GitHub-181717?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor me on GitHub" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
+  <a href="https://x.com/dakeldani" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:0 8px;vertical-align:middle;"><img src="https://img.shields.io/badge/Follow%20me%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow dakeldani on X" height="28" style="height:28px;width:auto;vertical-align:middle;border:0;" /></a>
+  <br><br>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0" /></a>
+  <a href="#key-optimizations"><img src="https://img.shields.io/badge/CUDA-13.0_%7C_DGX_Spark_(sm__121)-76B900.svg" alt="CUDA 13.0 DGX Spark sm_121" /></a>
+  <a href="#performance"><img src="https://img.shields.io/badge/Context-1M_Default_%7C_FP8_KV-orange.svg" alt="Context 1M Default, FITQ2 KV" /></a>
+</p> 
+
 # fitq2-qwen4-tensorfold — filibustero-legacy FITQ2-5.7bpw
 
 ![filibustero-legacy](./filibustero-legacy-banner.webp)
@@ -28,7 +41,7 @@ Full card: https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FIT
 | DFlash2 drafter (0.74G) | `models/dflash2-radixark-bf16` |
 | Environment | `.env` (`HOST=0.0.0.0`, `PORT=9000`, `MODEL_NAME=tofu`, `TF_QWEN4_DFLASH_VOCAB=0`) |
 
-Default context: `MODE=balanced` serves `PARALLEL=4` with `CONTEXT=524288` (512K). Qwen4 uses 23,680 B/token/stream of KV+index state, so 4 streams at 512K need ~49.7 GiB KV plus 43.6 GiB weights and ~0.74 GiB drafter (~94 GiB before activation scratch, inside GB10's ~109.5 GiB admission grant); 1M is only reachable with `PARALLEL=1`. Override by setting `CONTEXT=<tokens>` in `.env`.
+Default context: `MODE=balanced` serves `PARALLEL=4` with `CONTEXT=524288` (512K); `MODE=single` and `MODE=math` serve `PARALLEL=1` with the model's full `CONTEXT=1048576` (1M). Qwen4 uses 23,680 B/token/stream of KV+index state, so 4 streams at 512K need ~49.7 GiB KV plus 43.6 GiB weights and ~0.74 GiB drafter (~94 GiB before activation scratch, inside GB10's ~109.5 GiB admission grant), while 1 stream at 1M needs ~23.1 GiB KV (~67.5 GiB total). Override by setting `CONTEXT=<tokens>` in `.env`.
 
 ## Setup (from scratch)
 

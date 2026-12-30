@@ -34,12 +34,12 @@ case "$MODE" in
     ;;
   single)
     PARALLEL="${PARALLEL:-1}"
-    CONTEXT="${CONTEXT:-8192}"
+    CONTEXT="${CONTEXT:-1048576}"
     VOCAB=98592
     ;;
   math)
     PARALLEL="${PARALLEL:-1}"
-    CONTEXT="${CONTEXT:-8192}"
+    CONTEXT="${CONTEXT:-1048576}"
     VOCAB=65536
     ;;
   batch)
