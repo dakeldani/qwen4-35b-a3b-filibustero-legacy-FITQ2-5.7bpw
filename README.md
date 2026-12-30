@@ -103,3 +103,13 @@ Combined over those five categories: 925 / 1038 (89.1%).
 | `tokenizer_config.json` digest mismatch | Engine pin vs FITQ manifest hash; copy the engine's verified `tokenizer.json` + `chat_template.jinja` into the pack dir. |
 
 See `AGENTS.md` for the full prep-to-serve agent runbook.
+
+## Attributions
+
+- Base model: `Qwen/Qwen4-35B-A3B` (Qwen, Apache-2.0)
+- Serving engine: `0xWhiteMage/TensorFold` @ `eefe98f7` (0xWhiteMage)
+- Drafter: `RadixArk/Qwen4-35B-A3B-Dflash2` (RadixArk)
+- Grammar: xgrammar v0.2.8 + dlpack (pinned revisions)
+- Quantization: FITQ 2.0 (`fitq`); pack and COBOL documentation SFT by dakeldani
+- Benchmarks: sparkDash v2.95.0
+- Recipe: dakeldani
