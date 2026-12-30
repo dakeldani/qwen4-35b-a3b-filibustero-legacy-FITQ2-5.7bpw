@@ -15,6 +15,8 @@
 
 ![filibustero-legacy](./assets/filibustero-legacy-banner.webp)
 
+> **For AI agents:** Read [`AGENTS.md`](./AGENTS.md) before setting up or serving this recipe. It contains the full prep-to-serve runbook, patch discipline, validation commands, and failure table.
+
 Serving recipe for the default weight **https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw** on the pinned `0xWhiteMage/TensorFold` CUDA engine (`eefe98f7`, branch `serve/kearuga-qwen4-fitq2-dflash2`). Target: NVIDIA GB10, CUDA 13.0.
 
 ## Model
