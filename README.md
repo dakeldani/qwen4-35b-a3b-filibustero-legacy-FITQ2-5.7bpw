@@ -11,7 +11,7 @@
   <a href="#performance"><img src="https://img.shields.io/badge/Context-512K_Default_%7C_FP8_KV-orange.svg" alt="Context 512K Default, FITQ2 KV" /></a>
 </p> 
 
-# fitq2-qwen4-tensorfold — filibustero-legacy FITQ2-5.7bpw
+# qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw
 
 ![filibustero-legacy](./filibustero-legacy-banner.webp)
 
