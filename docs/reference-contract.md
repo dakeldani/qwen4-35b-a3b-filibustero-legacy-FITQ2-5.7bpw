@@ -32,7 +32,7 @@ acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  tokenizer.json
 33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0  chat_template.jinja
 ```
 
-The installation root relative to the native binary was verified on `dagul`: `zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/`.
+The installation root relative to the native binary was verified on the target GB10 build: `zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/`.
 
 ## 2. FITQ2 detection and inputs
 
@@ -61,7 +61,7 @@ tensorfold-native serve "$PACK_DIR" \
   --drafter "$DRAFTER_DIR"
 ```
 
-The reference defaults were localhost, port `8899`, model id `kearuga-fitq2`, context `8192`, and mode `balanced`. The staged template intentionally uses `0.0.0.0`, port `9000`, and model id `tofu` for the requested future TOFU integration. It also makes `TEMPERATURE` configurable while retaining the reference default of `0`.
+The reference defaults were localhost, port `8899`, model id `kearuga-fitq2`, context `8192`, and mode `balanced`. The staged template intentionally uses `0.0.0.0`, port `9000`, and served id `tofu` for gateway integration. It also makes `TEMPERATURE` configurable while retaining the reference default of `0`.
 
 ### Reference environment knobs
 
@@ -93,7 +93,7 @@ All values can be overridden with environment variables. The template makes the 
 
 - New standalone directory and git repository; no reference repository wholesale copy.
 - Reference fork commit pinned instead of an unverified upstream substitution.
-- TOFU endpoint defaults (`0.0.0.0:9000`, served id `tofu`).
+- Gateway endpoint defaults (`0.0.0.0:9000`, served id `tofu`).
 - Required local pack and drafter inputs with fail-fast checks.
 - Paths in `env.example` resolve relative to the recipe root.
 - Build, tokenizer installation, and weight download are documented but not automated or executed.
@@ -107,6 +107,6 @@ All values can be overridden with environment variables. The template makes the 
 4. Verify the FITQ2 pack and drafter locally.
 5. Start TensorFold and confirm `/v1/models` reports `tofu`.
 6. Run a real completion and compare drafted versus `draft: false` output if exactness is required.
-7. Only then create and validate a TOFU model profile; no profile is staged here.
-8. Optional for structured output / required tool calls: build `libtfgrammar.so` from pinned `xgrammar` `v0.2.8` (`97787376faee5ed8466cfad57c99855e4ce2f6aa`) and `dlpack` `bbd2f4d32427e548797929af08cfe2a9cbb3cf12`. Verified on `dagul`; without it, `tool_choice: "required"` returns HTTP 400.
+7. Only then create and validate a gateway model profile; no profile is staged here.
+8. Optional for structured output / required tool calls: build `libtfgrammar.so` from pinned `xgrammar` `v0.2.8` (`97787376faee5ed8466cfad57c99855e4ce2f6aa`) and `dlpack` `bbd2f4d32427e548797929af08cfe2a9cbb3cf12`. Verified on the target GB10 build; without it, `tool_choice: "required"` returns HTTP 400.
 9. Non-loopback binds require `TENSORFOLD_API_KEY`; loopback keyless serving was verified.
