@@ -1,0 +1,527 @@
+diff --git a/zig/kernels/cuda/fitq_codes.cuh b/zig/kernels/cuda/fitq_codes.cuh
+index 7e532b3c8..2f41860e4 100644
+--- a/zig/kernels/cuda/fitq_codes.cuh
++++ b/zig/kernels/cuda/fitq_codes.cuh
+@@ -250,16 +250,19 @@ using Fq20Fq2P    = FQ10Code<32, 8, 0, 3, 1, 0, true>;
+ using Fq20Fq2p5P  = FQ10Code<32, 10, 0, 3, 1, 0, true>;
+ using Fq20Fq3P    = FQ10Code<32, 8, 1, 2, 1, 8, true>;
+ using Fq20Fq5p5P  = FQ10Code<24, 6, 4, 3, 3, 4, true>;
++using Fq20Fq4p5P  = FQ10Code<32, 10, 2, 3, 1, 4, true>;
+ using Fq20Fq6P    = FQ10Code<32, 8, 4, 4, 3, 4, true>;
+ using Fq20Fq2U4v   = FQ10Code<32, 8, 0, 3, 1, 0, false, 1, true>;
+ using Fq20Fq2p5U4v = FQ10Code<32, 10, 0, 3, 1, 0, false, 1, true>;
+ using Fq20Fq3U4v   = FQ10Code<32, 8, 1, 2, 1, 8, false, 1, true>;
+ using Fq20Fq5p5U4v = FQ10Code<24, 6, 4, 3, 3, 4, false, 1, true>;
++using Fq20Fq4p5U4v = FQ10Code<32, 10, 2, 3, 1, 4, false, 1, true>;
+ using Fq20Fq6U4v   = FQ10Code<32, 8, 4, 4, 3, 4, false, 1, true>;
+ using Fq20Fq2Gx    = FQ10Code<32, 8, 0, 3, 1, 0, false, 0, true, true>;
+ using Fq20Fq2p5Gx  = FQ10Code<32, 10, 0, 3, 1, 0, false, 0, true, true>;
+ using Fq20Fq3Gx    = FQ10Code<32, 8, 1, 2, 1, 8, false, 0, true, true>;
+ using Fq20Fq5p5Gx  = FQ10Code<24, 6, 4, 3, 3, 4, false, 0, true, true>;
++using Fq20Fq4p5Gx  = FQ10Code<32, 10, 2, 3, 1, 4, false, 0, true, true>;
+ using Fq20Fq6Gx    = FQ10Code<32, 8, 4, 4, 3, 4, false, 0, true, true>;
+ 
+ static_assert(Fq20Fq0p5::WORDS == 4 && Fq20Fq0p75::WORDS == 6 && Fq20Fq1::WORDS == 8, "FITQ 2.0 W mismatch");
+diff --git a/zig/kernels/cuda/fitq_dec.cu b/zig/kernels/cuda/fitq_dec.cu
+index 989c296e2..01569a5bf 100644
+--- a/zig/kernels/cuda/fitq_dec.cu
++++ b/zig/kernels/cuda/fitq_dec.cu
+@@ -26,6 +26,7 @@ TF_FITQ_DEC(fq2p5, Fq20Fq2p5, 1, 2) TF_FITQ_DEC(fq2p5, Fq20Fq2p5, 2, 2)
+ TF_FITQ_DEC(fq3, Fq20Fq3, 1, 2) TF_FITQ_DEC(fq3, Fq20Fq3, 2, 2)
+ TF_FITQ_DEC(fq6, Fq20Fq6, 1, 2) TF_FITQ_DEC(fq6, Fq20Fq6, 2, 2)
+ TF_FITQ_DEC(fq5p5, Fq20Fq5p5, 1, 2) TF_FITQ_DEC(fq5p5, Fq20Fq5p5, 2, 2)
++TF_FITQ_DEC(fq4p5, Fq20Fq4p5, 1, 2) TF_FITQ_DEC(fq4p5, Fq20Fq4p5, 2, 2)
+ 
+ // Split-trellis 8-bit 2-stage PIPE1 instances (_p_1, _p_2).
+ TF_FITQ_DEC(t3p5_p, Fq10T3p5P, 1, 2) TF_FITQ_DEC(t3p5_p, Fq10T3p5P, 2, 2)
+@@ -37,6 +38,7 @@ TF_FITQ_DEC(fq2p5_p, Fq20Fq2p5P, 1, 2) TF_FITQ_DEC(fq2p5_p, Fq20Fq2p5P, 2, 2)
+ TF_FITQ_DEC(fq3_p, Fq20Fq3P, 1, 2) TF_FITQ_DEC(fq3_p, Fq20Fq3P, 2, 2)
+ TF_FITQ_DEC(fq6_p, Fq20Fq6P, 1, 2) TF_FITQ_DEC(fq6_p, Fq20Fq6P, 2, 2)
+ TF_FITQ_DEC(fq5p5_p, Fq20Fq5p5P, 1, 2) TF_FITQ_DEC(fq5p5_p, Fq20Fq5p5P, 2, 2)
++TF_FITQ_DEC(fq4p5_p, Fq20Fq4p5P, 1, 2) TF_FITQ_DEC(fq4p5_p, Fq20Fq4p5P, 2, 2)
+ 
+ // High-occupancy (MB=3, zero spills) instances for 5..8 rows (t3p5/t4/t5) and 9..16 rows (plain8).
+ TF_FITQ_DEC(t3p5_p3, Fq10T3p5P, 1, 3)
+@@ -66,6 +68,7 @@ TF_FITQ_DEC_U4V(fq2p5_4v, Fq20Fq2p5U4v, 2)
+ TF_FITQ_DEC_U4V(fq3_4v, Fq20Fq3U4v, 2)
+ TF_FITQ_DEC_U4V(fq6_4v, Fq20Fq6U4v, 2)
+ TF_FITQ_DEC_U4V(fq5p5_4v, Fq20Fq5p5U4v, 2)
++TF_FITQ_DEC_U4V(fq4p5_4v, Fq20Fq4p5U4v, 2)
+ 
+ // 17..32 rows (4 n8 tiles, opt-in shared memory).
+ TF_FITQ_DEC(t2, SyAv4f4, 4, 1) TF_FITQ_DEC(t2p5, SyAvT2p5, 4, 1) TF_FITQ_DEC(t3, SyAvT3, 4, 1)
+@@ -74,6 +77,7 @@ TF_FITQ_DEC(t6, Fq10T6, 4, 1) TF_FITQ_DEC(plain8, T8, 4, 1)
+ TF_FITQ_DEC(fq2, Fq20Fq2, 4, 1) TF_FITQ_DEC(fq2p5, Fq20Fq2p5, 4, 1)
+ TF_FITQ_DEC(fq3, Fq20Fq3, 4, 1) TF_FITQ_DEC(fq6, Fq20Fq6, 4, 1)
+ TF_FITQ_DEC(fq5p5, Fq20Fq5p5, 4, 1)
++TF_FITQ_DEC(fq4p5, Fq20Fq4p5, 4, 1)
+ 
+ // Compact 32 KiB 2-half reduction plain8 for 17..32 rows (occ86=2 on 99 KiB GPUs, zero spills).
+ extern "C" __global__ void __launch_bounds__(128, 2) tf_fitq_dec_plain8_4c(const __grid_constant__ tf_fitq::SegTab segs, int nseg, int rows) {
+@@ -97,6 +101,7 @@ TF_FITQ_DEC64(t6, Fq10T6) TF_FITQ_DEC64(plain8, T8)
+ TF_FITQ_DEC64(fq2, Fq20Fq2) TF_FITQ_DEC64(fq2p5, Fq20Fq2p5)
+ TF_FITQ_DEC64(fq3, Fq20Fq3) TF_FITQ_DEC64(fq6, Fq20Fq6)
+ TF_FITQ_DEC64(fq5p5, Fq20Fq5p5)
++TF_FITQ_DEC64(fq4p5, Fq20Fq4p5)
+ 
+ // 33..64 rows with each weight tile read once (fitq_dec64.cuh).
+ #define TF_FITQ_DEC64P(NAME, DEC)                                                                                      \
+@@ -112,6 +117,7 @@ TF_FITQ_DEC64P(t6, Fq10T6) TF_FITQ_DEC64P(plain8, T8)
+ TF_FITQ_DEC64P(fq2, Fq20Fq2) TF_FITQ_DEC64P(fq2p5, Fq20Fq2p5)
+ TF_FITQ_DEC64P(fq3, Fq20Fq3) TF_FITQ_DEC64P(fq6, Fq20Fq6)
+ TF_FITQ_DEC64P(fq5p5, Fq20Fq5p5)
++TF_FITQ_DEC64P(fq4p5, Fq20Fq4p5)
+ 
+ // 65..128 rows (four 32-row quarters on neighbouring CTAs).
+ #define TF_FITQ_DEC128(NAME, DEC)                                                                                      \
+@@ -127,6 +133,7 @@ TF_FITQ_DEC128(t6, Fq10T6) TF_FITQ_DEC128(plain8, T8)
+ TF_FITQ_DEC128(fq2, Fq20Fq2) TF_FITQ_DEC128(fq2p5, Fq20Fq2p5)
+ TF_FITQ_DEC128(fq3, Fq20Fq3) TF_FITQ_DEC128(fq6, Fq20Fq6)
+ TF_FITQ_DEC128(fq5p5, Fq20Fq5p5)
++TF_FITQ_DEC128(fq4p5, Fq20Fq4p5)
+ 
+ // 65..128 rows as stream-K shares (fitq_sk.cuh).
+ #define TF_FITQ_DEC16K(NAME, DEC)                                                                                      \
+@@ -142,6 +149,7 @@ TF_FITQ_DEC16K(t6, Fq10T6) TF_FITQ_DEC16K(plain8, T8)
+ TF_FITQ_DEC16K(fq2, Fq20Fq2) TF_FITQ_DEC16K(fq2p5, Fq20Fq2p5)
+ TF_FITQ_DEC16K(fq3, Fq20Fq3) TF_FITQ_DEC16K(fq6, Fq20Fq6)
+ TF_FITQ_DEC16K(fq5p5, Fq20Fq5p5)
++TF_FITQ_DEC16K(fq4p5, Fq20Fq4p5)
+ 
+ // Device-built segment tables for routed experts (Kernels.decodeTable).
+ #define TF_FITQ_DEC_TABLE(NAME, DEC, MB)                                                                               \
+@@ -154,6 +162,7 @@ TF_FITQ_DEC_TABLE(t6, Fq10T6, 2) TF_FITQ_DEC_TABLE(plain8, T8, 2)
+ TF_FITQ_DEC_TABLE(fq2, Fq20Fq2, 2) TF_FITQ_DEC_TABLE(fq2p5, Fq20Fq2p5, 2)
+ TF_FITQ_DEC_TABLE(fq3, Fq20Fq3, 2) TF_FITQ_DEC_TABLE(fq6, Fq20Fq6, 2)
+ TF_FITQ_DEC_TABLE(fq5p5, Fq20Fq5p5, 2)
++TF_FITQ_DEC_TABLE(fq4p5, Fq20Fq4p5, 2)
+ 
+ // Narrow one-segment launches of fewer 128-row blocks than SMs (fitq_narrow.cuh).
+ #define TF_FITQ_NARROW(NAME, DEC, NTX)                                                                                 \
+@@ -182,6 +191,7 @@ TF_FITQ_NARROW(fq2p5, Fq20Fq2p5, 1) TF_FITQ_NARROW(fq2p5, Fq20Fq2p5, 2)
+ TF_FITQ_NARROW(fq3, Fq20Fq3, 1) TF_FITQ_NARROW(fq3, Fq20Fq3, 2)
+ TF_FITQ_NARROW(fq6, Fq20Fq6, 1) TF_FITQ_NARROW(fq6, Fq20Fq6, 2)
+ TF_FITQ_NARROW(fq5p5, Fq20Fq5p5, 1) TF_FITQ_NARROW(fq5p5, Fq20Fq5p5, 2)
++TF_FITQ_NARROW(fq4p5, Fq20Fq4p5, 1) TF_FITQ_NARROW(fq4p5, Fq20Fq4p5, 2)
+ 
+ // Small-row (1..16 rows) dense decode: t3p5_4v MB=3 and Stream-K (fitq_sk.cuh).
+ TF_FITQ_DEC_U4V(t3p5_4v_mb3, Fq10T3p5U4v, 3)
+@@ -199,6 +209,7 @@ TF_FITQ_DEC_SK_U4V(fq2p5_4v, Fq20Fq2p5U4v, 2)
+ TF_FITQ_DEC_SK_U4V(fq3_4v, Fq20Fq3U4v, 2)
+ TF_FITQ_DEC_SK_U4V(fq6_4v, Fq20Fq6U4v, 2)
+ TF_FITQ_DEC_SK_U4V(fq5p5_4v, Fq20Fq5p5U4v, 2)
++TF_FITQ_DEC_SK_U4V(fq4p5_4v, Fq20Fq4p5U4v, 2)
+ 
+ #define TF_FITQ_DEC_SK(NAME, DEC, NTX, MB)                                                                             \
+     extern "C" __global__ void __launch_bounds__(128, MB) tf_fitq_dec_sk_##NAME(const __grid_constant__ tf_fitq::SegTab segs, int nseg, int rows) { \
+@@ -213,6 +224,7 @@ TF_FITQ_DEC_SK(fq2p5_p_1, Fq20Fq2p5P, 1, 2)
+ TF_FITQ_DEC_SK(fq3_p_1, Fq20Fq3P, 1, 2)
+ TF_FITQ_DEC_SK(fq6_p_1, Fq20Fq6P, 1, 2)
+ TF_FITQ_DEC_SK(fq5p5_p_1, Fq20Fq5p5P, 1, 2)
++TF_FITQ_DEC_SK(fq4p5_p_1, Fq20Fq4p5P, 1, 2)
+ TF_FITQ_DEC_SK(t3p5_p_2, Fq10T3p5P, 2, 2)
+ TF_FITQ_DEC_SK(t4_p_2, Fq10T4P, 2, 2)
+ TF_FITQ_DEC_SK(t5_p_2, Fq10T5P, 2, 2)
+@@ -223,6 +235,7 @@ TF_FITQ_DEC_SK(fq2p5_p_2, Fq20Fq2p5P, 2, 2)
+ TF_FITQ_DEC_SK(fq3_p_2, Fq20Fq3P, 2, 2)
+ TF_FITQ_DEC_SK(fq6_p_2, Fq20Fq6P, 2, 2)
+ TF_FITQ_DEC_SK(fq5p5_p_2, Fq20Fq5p5P, 2, 2)
++TF_FITQ_DEC_SK(fq4p5_p_2, Fq20Fq4p5P, 2, 2)
+ 
+ // Half-tile software-pipelined plain8 at 9..16 rows (T8Pipe, NT=2, MB=2, zero extra registers).
+ TF_FITQ_DEC(plain8_hp, T8Pipe, 2, 2)
+diff --git a/zig/kernels/cuda/fitq_load.cu b/zig/kernels/cuda/fitq_load.cu
+index a58b6aae0..6adc4b3b1 100644
+--- a/zig/kernels/cuda/fitq_load.cu
++++ b/zig/kernels/cuda/fitq_load.cu
+@@ -32,6 +32,7 @@ TF_FITQ_QPLANE(fq2p5, Fq20Fq2p5)
+ TF_FITQ_QPLANE(fq3, Fq20Fq3)
+ TF_FITQ_QPLANE(fq6, Fq20Fq6)
+ TF_FITQ_QPLANE(fq5p5, Fq20Fq5p5)
++TF_FITQ_QPLANE(fq4p5, Fq20Fq4p5)
+ 
+ // FITQ 2.0 load-time kernels: input-major repack, fp32 s_row validation/conversion, and 16-code q-plane checks.
+ extern "C" __global__ void __launch_bounds__(256) tf_fitq_repack_v2(const uint32_t* src, int n, int k, int words, uint32_t* dst) {
+diff --git a/zig/kernels/cuda/fitq_mix.cu b/zig/kernels/cuda/fitq_mix.cu
+index ac7e5e4af..8f65e9e62 100644
+--- a/zig/kernels/cuda/fitq_mix.cu
++++ b/zig/kernels/cuda/fitq_mix.cu
+@@ -174,6 +174,7 @@ __device__ __forceinline__ void run_1d(const MoePlan& p, const MoeSide& m, float
+         TF_FITQ_MIX10_CASE(10, Fq20Fq3Gx, false)
+         TF_FITQ_MIX10_CASE(11, Fq20Fq6Gx, PIPE_WIDE)
+         TF_FITQ_MIX10_CASE(12, Fq20Fq5p5Gx, PIPE_WIDE)
++        TF_FITQ_MIX10_CASE(13, Fq20Fq4p5Gx, PIPE_WIDE)
+         default: break;
+     }
+ #undef TF_FITQ_MIX10_CASE
+@@ -280,6 +281,7 @@ __device__ __forceinline__ void run_fed(const MoePlan& p, const MoeSide& m, floa
+         TF_FITQ_MIX10F_CASE(10, Fq20Fq3Gx, false)
+         TF_FITQ_MIX10F_CASE(11, Fq20Fq6Gx, PIPE_WIDE)
+         TF_FITQ_MIX10F_CASE(12, Fq20Fq5p5Gx, PIPE_WIDE)
++        TF_FITQ_MIX10F_CASE(13, Fq20Fq4p5Gx, PIPE_WIDE)
+         default: break;
+     }
+ #undef TF_FITQ_MIX10F_CASE
+@@ -410,6 +412,7 @@ __device__ __forceinline__ void run_v10(const MoePlan& p, const MoeSide& m, floa
+         TF_FITQ_MIXV10_CASE(10, Fq20Fq3Gx)
+         TF_FITQ_MIXV10_CASE(11, Fq20Fq6Gx)
+         TF_FITQ_MIXV10_CASE(12, Fq20Fq5p5Gx)
++        TF_FITQ_MIXV10_CASE(13, Fq20Fq4p5Gx)
+         default: break;
+     }
+ #undef TF_FITQ_MIXV10_CASE
+diff --git a/zig/kernels/cuda/fitq_mix_plan.cuh b/zig/kernels/cuda/fitq_mix_plan.cuh
+index 34f858440..a44649222 100644
+--- a/zig/kernels/cuda/fitq_mix_plan.cuh
++++ b/zig/kernels/cuda/fitq_mix_plan.cuh
+@@ -119,6 +119,7 @@ __device__ __forceinline__ void run_lean_u1(const tf_fitq::MoePlan& p, const tf_
+         TF_FITQ_LEAN_CASE(10, Fq20Fq3Gx)
+         TF_FITQ_LEAN_CASE(11, Fq20Fq6Gx)
+         TF_FITQ_LEAN_CASE(12, Fq20Fq5p5Gx)
++        TF_FITQ_LEAN_CASE(13, Fq20Fq4p5Gx)
+         default: break;
+     }
+ #undef TF_FITQ_LEAN_CASE
+diff --git a/zig/kernels/cuda/fitq_moe.cu b/zig/kernels/cuda/fitq_moe.cu
+index 5f7f42135..783981b70 100644
+--- a/zig/kernels/cuda/fitq_moe.cu
++++ b/zig/kernels/cuda/fitq_moe.cu
+@@ -133,6 +133,7 @@ TF_FITQ_MOE_GX(fq2p5, Fq20Fq2p5Gx, TF_FITQ_GX_LB_NIB)
+ TF_FITQ_MOE_GX(fq3, Fq20Fq3Gx, TF_FITQ_GX_LB_NIB)
+ TF_FITQ_MOE_GX(fq6, Fq20Fq6Gx, TF_FITQ_GX_LB)
+ TF_FITQ_MOE_GX(fq5p5, Fq20Fq5p5Gx, TF_FITQ_GX_LB)
++TF_FITQ_MOE_GX(fq4p5, Fq20Fq4p5Gx, TF_FITQ_GX_LB)
+ 
+ #define TF_FITQ_MOE_GXV_P(NAME, DEC, LB, PIPE)                                                                         \
+     extern "C" __global__ void LB tf_fitq_moe_guv_##NAME(MoePlan p, MoeSide gu) {                                      \
+@@ -155,6 +156,7 @@ TF_FITQ_MOE_GXV(fq2p5, Fq20Fq2p5Gx, TF_FITQ_GX_LB_NIB)
+ TF_FITQ_MOE_GXV(fq3, Fq20Fq3Gx, TF_FITQ_GX_LB_NIB)
+ TF_FITQ_MOE_GXV_P(fq6, Fq20Fq6Gx, __launch_bounds__(32 * tf_fitq::GX_WARPS, 2), true)
+ TF_FITQ_MOE_GXV_P(fq5p5, Fq20Fq5p5Gx, __launch_bounds__(32 * tf_fitq::GX_WARPS, 2), true)
++TF_FITQ_MOE_GXV_P(fq4p5, Fq20Fq4p5Gx, __launch_bounds__(32 * tf_fitq::GX_WARPS, 2), true)
+ 
+ // Plain8 verify instances with two k-tiles in flight per warp.
+ extern "C" __global__ void TF_FITQ_GX_LB tf_fitq_moe_guvp_plain8(MoePlan p, MoeSide gu) {
+@@ -179,6 +181,7 @@ TF_FITQ_MOE_GX8(fq2p5, Fq20Fq2p5Gx)
+ TF_FITQ_MOE_GX8(fq3, Fq20Fq3Gx)
+ TF_FITQ_MOE_GX8(fq6, Fq20Fq6Gx)
+ TF_FITQ_MOE_GX8(fq5p5, Fq20Fq5p5Gx)
++TF_FITQ_MOE_GX8(fq4p5, Fq20Fq4p5Gx)
+ 
+ extern "C" __global__ void __launch_bounds__(32 * tf_fitq::GX_WIDE_WARPS, 2) tf_fitq_moe_gu8_t3(MoePlan p, MoeSide gu) {
+     tf_fitq::gx_body<tf_fitq::SyAvT3, false, 0, false, tf_fitq::GX_WIDE_WARPS>(p, gu, nullptr, 0);
+diff --git a/zig/kernels/cuda/fitq_moe_fast.cuh b/zig/kernels/cuda/fitq_moe_fast.cuh
+index c43188f4a..3fee1dda6 100644
+--- a/zig/kernels/cuda/fitq_moe_fast.cuh
++++ b/zig/kernels/cuda/fitq_moe_fast.cuh
+@@ -190,6 +190,7 @@ extern "C" __global__ void __launch_bounds__(128, 4) tf_fitq_moe_pre4_mix_t6_o4_
+         case 10: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq3, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         case 11: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq6, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         case 12: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq5p5, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
++        case 13: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq4p5, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         default: break;
+     }
+ }
+@@ -214,6 +215,7 @@ extern "C" __global__ void __launch_bounds__(128, 4) tf_fitq_moe_pre4_mix_t6_o4_
+         case 10: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq3, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         case 11: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq6, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         case 12: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq5p5, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
++        case 13: tf_fitq::gpre4_w3_seg<tf_fitq::Fq20Fq4p5, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         default: break;
+     }
+ }
+diff --git a/zig/kernels/cuda/fitq_moe_t16.cuh b/zig/kernels/cuda/fitq_moe_t16.cuh
+index 90b8fbdd5..2b6029c96 100644
+--- a/zig/kernels/cuda/fitq_moe_t16.cuh
++++ b/zig/kernels/cuda/fitq_moe_t16.cuh
+@@ -34,6 +34,7 @@ extern "C" __global__ void __launch_bounds__(256, 1) tf_fitq_moe_u1_gu_r2048(
+         case 10: mix10::u1_body<tf_fitq::Fq20Fq3Gx, false, 8, true, true>(gu, pair, blk, mw, fx, &famax, &fsum, nullptr, 0, sm); break;
+         case 11: mix10::u1_body<tf_fitq::Fq20Fq6Gx, false, 8, true, true>(gu, pair, blk, mw, fx, &famax, &fsum, nullptr, 0, sm); break;
+         case 12: mix10::u1_body<tf_fitq::Fq20Fq5p5Gx, false, 8, true, true>(gu, pair, blk, mw, fx, &famax, &fsum, nullptr, 0, sm); break;
++        case 13: mix10::u1_body<tf_fitq::Fq20Fq4p5Gx, false, 8, true, true>(gu, pair, blk, mw, fx, &famax, &fsum, nullptr, 0, sm); break;
+         default: break;
+     }
+ }
+@@ -61,7 +62,7 @@ extern "C" __global__ void __launch_bounds__(256, 2) tf_fitq_moe_u1_dn_kt8_act_r
+         const uint32_t* sg = isign ? (isign + size_t(e) * sstride) : nullptr;
+         w5_act_rot256_2w(hgu + size_t(pair) * ldh, sg, fx, &famax, &fsum, r_mx, r_sum);
+     } else {
+-        const int wch = (code == 6 || code == 11) ? 12 : (code == 12) ? 11 : (code == 5) ? 10 : (code == 4) ? 8 : (code == 3) ? 7 : (code == 2 || code == 10) ? 6 : (code == 1 || code == 9) ? 5 : 4;
++        const int wch = (code == 6 || code == 11) ? 12 : (code == 12) ? 11 : (code == 13) ? 9 : (code == 5) ? 10 : (code == 4) ? 8 : (code == 3) ? 7 : (code == 2 || code == 10) ? 6 : (code == 1 || code == 9) ? 5 : 4;
+         const uint4* wp = reinterpret_cast<const uint4*>(mw.w) + (size_t(blk) * 8 + w) * wch * 32 + lane;
+         uint4* dst = w_smem + ((w - 2) * 12) * 32 + lane;
+         for (int c = 0; c < wch; ++c) cp_async16(dst + c * 32, wp + c * 32, 16);
+@@ -106,6 +107,7 @@ extern "C" __global__ void __launch_bounds__(256, 2) tf_fitq_moe_u1_dn_kt8_act_r
+     struct Tag10 { using type = Fq20Fq3Gx; };
+     struct Tag11 { using type = Fq20Fq6Gx; };
+     struct Tag12 { using type = Fq20Fq5p5Gx; };
++    struct Tag13 { using type = Fq20Fq4p5Gx; };
+     switch (code) {
+         case 0: run_code(Tag0{}); break;
+         case 1: run_code(Tag1{}); break;
+@@ -119,6 +121,7 @@ extern "C" __global__ void __launch_bounds__(256, 2) tf_fitq_moe_u1_dn_kt8_act_r
+         case 10: run_code(Tag10{}); break;
+         case 11: run_code(Tag11{}); break;
+         case 12: run_code(Tag12{}); break;
++        case 13: run_code(Tag13{}); break;
+         default: break;
+     }
+ }
+@@ -234,6 +237,7 @@ extern "C" __global__ void __launch_bounds__(128, 6) tf_fitq_moe_pre4_t16_rf(
+         case 10: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq3, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         case 11: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq6, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         case 12: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq5p5, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
++        case 13: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq4p5, false>(segs, per_u, nth, nullptr, 0, nullptr, nullptr); break;
+         default: break;
+     }
+ }
+@@ -258,6 +262,7 @@ extern "C" __global__ void __launch_bounds__(128, 6) tf_fitq_moe_pre4_t16_out(
+         case 10: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq3, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         case 11: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq6, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         case 12: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq5p5, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
++        case 13: tf_fitq::gpre4_tok16_seg<tf_fitq::Fq20Fq4p5, true>(segs, per_u, nth, y_f32, ldy, members, hdn_base); break;
+         default: break;
+     }
+ }
+diff --git a/zig/kernels/cuda/fitq_moe_u1.cuh b/zig/kernels/cuda/fitq_moe_u1.cuh
+index ba625c632..197158b26 100644
+--- a/zig/kernels/cuda/fitq_moe_u1.cuh
++++ b/zig/kernels/cuda/fitq_moe_u1.cuh
+@@ -178,6 +178,7 @@ __device__ __forceinline__ void u1_switch(int code, const tf_fitq::MoeSide& m, i
+         TF_FITQ_U1_CASE(10, Fq20Fq3Gx)
+         TF_FITQ_U1_CASE(11, Fq20Fq6Gx)
+         TF_FITQ_U1_CASE(12, Fq20Fq5p5Gx)
++        TF_FITQ_U1_CASE(13, Fq20Fq4p5Gx)
+         default: break;
+     }
+ #undef TF_FITQ_U1_CASE
+diff --git a/zig/kernels/cuda/fitq_moe_u1_fused.cuh b/zig/kernels/cuda/fitq_moe_u1_fused.cuh
+index 6d9d05661..671454dce 100644
+--- a/zig/kernels/cuda/fitq_moe_u1_fused.cuh
++++ b/zig/kernels/cuda/fitq_moe_u1_fused.cuh
+@@ -475,6 +475,7 @@ __device__ __forceinline__ void w6_burst_switch_4w(
+         case 10: w6_burst_kloop_4w<Fq20Fq3Gx>(wptr, blk, kt_tot, k0, k1, xrow, ready_ptr, w, lane, sm); break;
+         case 11: w6_burst_kloop_4w<Fq20Fq6Gx>(wptr, blk, kt_tot, k0, k1, xrow, ready_ptr, w, lane, sm); break;
+         case 12: w6_burst_kloop_4w<Fq20Fq5p5Gx>(wptr, blk, kt_tot, k0, k1, xrow, ready_ptr, w, lane, sm); break;
++        case 13: w6_burst_kloop_4w<Fq20Fq4p5Gx>(wptr, blk, kt_tot, k0, k1, xrow, ready_ptr, w, lane, sm); break;
+         default: break;
+     }
+ }
+diff --git a/zig/kernels/cuda/fitq_pre.cu b/zig/kernels/cuda/fitq_pre.cu
+index 02e0f3f47..6df688ce3 100644
+--- a/zig/kernels/cuda/fitq_pre.cu
++++ b/zig/kernels/cuda/fitq_pre.cu
+@@ -43,6 +43,7 @@ TF_FITQ_PRE(fq2p5, Fq20Fq2p5, 3)
+ TF_FITQ_PRE(fq3, Fq20Fq3, 3)
+ TF_FITQ_PRE(fq6, Fq20Fq6, 2)
+ TF_FITQ_PRE(fq5p5, Fq20Fq5p5, 2)
++TF_FITQ_PRE(fq4p5, Fq20Fq4p5, 2)
+ 
+ #define TF_FITQ_PRE2_CASE(ID, DEC) case ID: tf_fitq::gpre_item_seg<tf_fitq::DEC>(s, blk, nth); break;
+ 
+@@ -68,6 +69,7 @@ extern "C" __global__ void __launch_bounds__(256, 1) tf_fitq_pre2_mix(const tf_f
+         TF_FITQ_PRE2_CASE(10, Fq20Fq3)
+         TF_FITQ_PRE2_CASE(11, Fq20Fq6)
+         TF_FITQ_PRE2_CASE(12, Fq20Fq5p5)
++        TF_FITQ_PRE2_CASE(13, Fq20Fq4p5)
+         default: break;
+     }
+ }
+diff --git a/zig/kernels/cuda/fitq_pre_w3_wire.cuh b/zig/kernels/cuda/fitq_pre_w3_wire.cuh
+index 6836ae3ef..b46c37ea8 100644
+--- a/zig/kernels/cuda/fitq_pre_w3_wire.cuh
++++ b/zig/kernels/cuda/fitq_pre_w3_wire.cuh
+@@ -55,7 +55,8 @@ extern "C" __global__ void __launch_bounds__(256, 2) tf_fitq_pre_plain8_sk_w3(
+     TF_W3_PRE4_SW_L3(SC) \
+     TF_W3_PRE4_CASE(6, Fq10T6,   SC, tf_fitq::Pre4W3::W_MAX_T6) \
+     TF_W3_PRE4_CASE(11, Fq20Fq6, SC, tf_fitq::Pre4W3::W_MAX_T6) \
+-    TF_W3_PRE4_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre4W3::W_MAX_T6)
++    TF_W3_PRE4_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre4W3::W_MAX_T6) \
++    TF_W3_PRE4_CASE(13, Fq20Fq4p5, SC, tf_fitq::Pre4W3::W_MAX_T6)
+ 
+ #define TF_W3_PRE4_SW_ALL(SC) \
+     TF_W3_PRE4_CASE(0, SyAv4f4,  SC, tf_fitq::Pre4W3::W_MAX_ALL) \
+@@ -70,7 +71,8 @@ extern "C" __global__ void __launch_bounds__(256, 2) tf_fitq_pre_plain8_sk_w3(
+     TF_W3_PRE4_CASE(9, Fq20Fq2p5, SC, tf_fitq::Pre4W3::W_MAX_ALL) \
+     TF_W3_PRE4_CASE(10, Fq20Fq3, SC, tf_fitq::Pre4W3::W_MAX_ALL) \
+     TF_W3_PRE4_CASE(11, Fq20Fq6, SC, tf_fitq::Pre4W3::W_MAX_ALL) \
+-    TF_W3_PRE4_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre4W3::W_MAX_ALL)
++    TF_W3_PRE4_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre4W3::W_MAX_ALL) \
++    TF_W3_PRE4_CASE(13, Fq20Fq4p5, SC, tf_fitq::Pre4W3::W_MAX_ALL)
+ 
+ #define TF_W3_PRE4_KERN(NAME, MB, SW) \
+     extern "C" __global__ void __launch_bounds__(128, MB) NAME##_rf( \
+@@ -116,7 +118,8 @@ TF_W3_PRE4_KERN(tf_fitq_pre4_mix_w3,    4, TF_W3_PRE4_SW_ALL)
+     TF_W3_PRE8_CASE(9, Fq20Fq2p5, SC, tf_fitq::Pre8W3::W_MAX_T6) \
+     TF_W3_PRE8_CASE(10, Fq20Fq3, SC, tf_fitq::Pre8W3::W_MAX_T6) \
+     TF_W3_PRE8_CASE(11, Fq20Fq6, SC, tf_fitq::Pre8W3::W_MAX_T6) \
+-    TF_W3_PRE8_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre8W3::W_MAX_T6)
++    TF_W3_PRE8_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre8W3::W_MAX_T6) \
++    TF_W3_PRE8_CASE(13, Fq20Fq4p5, SC, tf_fitq::Pre8W3::W_MAX_T6)
+ 
+ #define TF_W3_PRE8_SW_ALL(SC) \
+     TF_W3_PRE8_CASE(0, SyAv4f4,  SC, tf_fitq::Pre8W3::W_MAX_ALL) \
+@@ -131,7 +134,8 @@ TF_W3_PRE4_KERN(tf_fitq_pre4_mix_w3,    4, TF_W3_PRE4_SW_ALL)
+     TF_W3_PRE8_CASE(9, Fq20Fq2p5, SC, tf_fitq::Pre8W3::W_MAX_ALL) \
+     TF_W3_PRE8_CASE(10, Fq20Fq3, SC, tf_fitq::Pre8W3::W_MAX_ALL) \
+     TF_W3_PRE8_CASE(11, Fq20Fq6, SC, tf_fitq::Pre8W3::W_MAX_ALL) \
+-    TF_W3_PRE8_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre8W3::W_MAX_ALL)
++    TF_W3_PRE8_CASE(12, Fq20Fq5p5, SC, tf_fitq::Pre8W3::W_MAX_ALL) \
++    TF_W3_PRE8_CASE(13, Fq20Fq4p5, SC, tf_fitq::Pre8W3::W_MAX_ALL)
+ 
+ #define TF_W3_PRE8_KERN(NAME, SW) \
+     extern "C" __global__ void __launch_bounds__(256, 2) NAME##_rf( \
+@@ -191,6 +195,7 @@ TF_W3_DENSE_DIRECT(fq2p5, Fq20Fq2p5)
+ TF_W3_DENSE_DIRECT(fq3, Fq20Fq3)
+ TF_W3_DENSE_DIRECT(fq6, Fq20Fq6)
+ TF_W3_DENSE_DIRECT(fq5p5, Fq20Fq5p5)
++TF_W3_DENSE_DIRECT(fq4p5, Fq20Fq4p5)
+ 
+ // ===== Uniform-code MoE Prefill: 4-warp 4x1 direct-from-sW (30.5 KiB t2..t6 / 36.5 KiB all8, fused scatter) =====
+ #define TF_W3_PRE4_UNI_KERN(NAME, MB, SW) \
+@@ -241,6 +246,7 @@ TF_W3_DENSE_4W64(fq2p5, Fq20Fq2p5)
+ TF_W3_DENSE_4W64(fq3, Fq20Fq3)
+ TF_W3_DENSE_4W64(fq6, Fq20Fq6)
+ TF_W3_DENSE_4W64(fq5p5, Fq20Fq5p5)
++TF_W3_DENSE_4W64(fq4p5, Fq20Fq4p5)
+ 
+ extern "C" __global__ void __launch_bounds__(128, 3) tf_fitq_pre_w3_4w16_t5(
+     const __grid_constant__ tf_fitq::SegTab segs, int nseg, int rows,
+diff --git a/zig/src/cuda/fitq.zig b/zig/src/cuda/fitq.zig
+index 82839c473..1002eb3bb 100644
+--- a/zig/src/cuda/fitq.zig
++++ b/zig/src/cuda/fitq.zig
+@@ -44,7 +44,7 @@ const pre_threads = 256;
+ pub const prompt_shared = host.prompt_shared;
+ 
+ /// Split-trellis V=4 codes with zero-sum u4v (_4v) and 2-stage PIPE1 (_p_1, _p_2) instances.
+-const fq10s = [_]Code{ .t3p5, .t4, .t5, .t6, .fq2, .fq2p5, .fq3, .fq6, .fq5p5 };
++const fq10s = [_]Code{ .t3p5, .t4, .t5, .t6, .fq2, .fq2p5, .fq3, .fq6, .fq5p5, .fq4p5 };
+ /// KS_C=8 split-trellis codes served by the warp-partitioned-N 1..8 row kernel (fitq_dec_wn.cuh).
+ pub const wn_codes = [_]Code{ .t4, .t5, .t6, .fq6 };
+ fn fq10Index(c: Code) ?usize {
+diff --git a/zig/src/cuda/fitq_moe_rules.zig b/zig/src/cuda/fitq_moe_rules.zig
+index 499ac0786..d71aeb57d 100644
+--- a/zig/src/cuda/fitq_moe_rules.zig
++++ b/zig/src/cuda/fitq_moe_rules.zig
+@@ -61,19 +61,19 @@ pub fn planPairs() usize {
+ pub fn promptPairs(c: Code, dims: u32, width: u32) ?u32 {
+     if (dims < 4096) return switch (c) {
+         .t3p5, .t4, .t5 => 55,
+-        .t6, .fq6, .fq5p5 => 60,
++        .t6, .fq6, .fq5p5, .fq4p5 => 60,
+         .t3, .fq3 => 83,
+         .t2p5, .fq2p5 => 94,
+         .t2, .fq2 => 96,
+         .plain8 => if (moeSelfplanOn()) 60 else null,
+     };
+     if (width >= 2048) return switch (c) {
+-        .t3p5, .t4, .t5, .t6, .fq6, .fq5p5 => 47,
++        .t3p5, .t4, .t5, .t6, .fq6, .fq5p5, .fq4p5 => 47,
+         .t3, .fq3 => 70,
+         else => null,
+     };
+     return switch (c) {
+-        .t3p5, .t4, .t5, .t6, .fq6, .fq5p5 => 60,
++        .t3p5, .t4, .t5, .t6, .fq6, .fq5p5, .fq4p5 => 60,
+         .t3, .fq3 => 95,
+         else => null,
+     };
+@@ -91,7 +91,7 @@ pub fn quarterPairs(c: Code, dims: u32, width: u32) ?[2]u32 {
+     if (dims >= 4096) return null;
+     return switch (c) {
+         .t3p5, .t4 => .{ 25, 156 },
+-        .t5, .t6, .fq6, .fq5p5 => .{ 23, 156 },
++        .t5, .t6, .fq6, .fq5p5, .fq4p5 => .{ 23, 156 },
+         .t3, .fq3 => .{ 31, 156 },
+         .t2p5, .fq2p5 => .{ 34, 156 },
+         .t2, .fq2 => .{ 36, 156 },
+@@ -105,7 +105,7 @@ pub fn verifyRows(c: Code, dims: u32) u32 {
+     return switch (c) {
+         .t3, .t3p5, .t4, .t5, .fq3 => 448,
+         .t2, .t2p5, .fq2, .fq2p5 => 512,
+-        .t6, .fq6, .fq5p5 => 256,
++        .t6, .fq6, .fq5p5, .fq4p5 => 256,
+         .plain8 => verify_rows,
+     };
+ }
+@@ -116,7 +116,7 @@ pub fn verifyCode(code: Code, rows: u32, dims: u32, width: u32) bool {
+     return switch (code) {
+         .t2, .t2p5, .t3p5, .t4, .t5, .fq2, .fq2p5 => true,
+         .t3, .fq3 => width < 2048 or rows <= 24,
+-        .t6, .fq6, .fq5p5 => width < 2048 or rows <= 17,
++        .t6, .fq6, .fq5p5, .fq4p5 => width < 2048 or rows <= 17,
+         .plain8 => width < 2048,
+     };
+ }
+diff --git a/zig/src/cuda/fitq_plan.zig b/zig/src/cuda/fitq_plan.zig
+index 703e57784..f2ea3e11f 100644
+--- a/zig/src/cuda/fitq_plan.zig
++++ b/zig/src/cuda/fitq_plan.zig
+@@ -1,8 +1,8 @@
+ //! FITQ A8 kernels' host side without a device: code types, kernel-order sizes, segment table, and split plans.
+ const std = @import("std");
+ 
+-const words_v1 = [_]u32{ 16, 20, 24, 28, 32, 40, 48, 64, 16, 20, 24, 48, 44 };
+-const centre_v1 = [_]i32{ 32347, 32347, 32347, 5376, 7296, 29312, 28800, 32768, 5760, 5760, 4864, 30720, 24960 };
++const words_v1 = [_]u32{ 16, 20, 24, 28, 32, 40, 48, 64, 16, 20, 24, 48, 44, 36 };
++const centre_v1 = [_]i32{ 32347, 32347, 32347, 5376, 7296, 29312, 28800, 32768, 5760, 5760, 4864, 30720, 24960, 7296 };
+ 
+ /// FITQ matrix encodings decoded by the CUDA kernels (v1 t2..t6, plain8, plus v2 fq2, fq2p5, fq3, fq6, fq5p5).
+ pub const Code = enum(u8) {
+@@ -19,6 +19,7 @@ pub const Code = enum(u8) {
+     fq3,
+     fq6,
+     fq5p5,
++    fq4p5,
+     /// u32 words per 16 x 16 tile (SPEC §6.1; plain8: 256 bytes = 64 words).
+     pub fn words(c: Code) u32 {
+         return words_v1[@backingInt(c)];
+@@ -330,8 +331,8 @@ pub const narrow_cta_kts = 16;
+ const narrow_half_kts = 4;
+ const narrow_card_bpns = 1330;
+ const narrow_merge_ns = 2300;
+-const narrow_from = [_]u32{ 1, 1, 4, 9, 9, 5, 5, 1, 9, 9, 9, 5 };
+-const narrow_kt_ns = [_]u64{ 71, 84, 91, 135, 145, 165, 185, 163, 120, 125, 130, 185 };
++const narrow_from = [_]u32{ 1, 1, 4, 9, 9, 5, 5, 1, 9, 9, 9, 5, 9 };
++const narrow_kt_ns = [_]u64{ 71, 84, 91, 135, 145, 165, 185, 163, 120, 125, 130, 185, 185 };
+ 
+ /// Whether a decode launch of `blocks` 128-row blocks in `nseg` segments takes the narrow driver.
+ pub fn narrowFits(blocks: u32, nseg: usize, sms: u32) bool {
+diff --git a/zig/src/cuda/fitq_plan_test.zig b/zig/src/cuda/fitq_plan_test.zig
+index 662b5bcc5..4a641ccbe 100644
+--- a/zig/src/cuda/fitq_plan_test.zig
++++ b/zig/src/cuda/fitq_plan_test.zig
+@@ -35,7 +35,7 @@ fn blankSeg(n: u32, k: u32) Seg {
+ }
+ 
+ test "fitq plan: thirteen FITQ codes exist, with canonical ids 0..12" {
+-    try std.testing.expectEqual(@as(usize, 13), std.enums.values(Code).len);
++    try std.testing.expectEqual(@as(usize, 14), std.enums.values(Code).len);
+     try std.testing.expectEqual(@as(u8, 0), @backingInt(Code.t2));
+     try std.testing.expectEqual(@as(u8, 1), @backingInt(Code.t2p5));
+     try std.testing.expectEqual(@as(u8, 2), @backingInt(Code.t3));
+diff --git a/zig/src/cuda/fitq_rf.zig b/zig/src/cuda/fitq_rf.zig
+index 177254e31..1e5f86019 100644
+--- a/zig/src/cuda/fitq_rf.zig
++++ b/zig/src/cuda/fitq_rf.zig
+@@ -130,6 +130,7 @@ fn fq10Index(c: Code) ?usize {
+         .fq3 => 6,
+         .fq6 => 7,
+         .fq5p5 => 8,
++        .fq4p5 => 9,
+         else => null,
+     };
+ }
+diff --git a/zig/src/families/qwen4/cuda_fitq_storage.zig b/zig/src/families/qwen4/cuda_fitq_storage.zig
+index 9b67b9932..996e48e74 100644
+--- a/zig/src/families/qwen4/cuda_fitq_storage.zig
++++ b/zig/src/families/qwen4/cuda_fitq_storage.zig
+@@ -39,6 +39,7 @@ pub fn code(comptime C: type, r: *const contract.Record) !C.fitq.Code {
+         .fq4 => .t4,
+         .fq5 => .t5,
+         .fq5p5 => .fq5p5,
++        .fq4p5 => .fq4p5,
+         .fq6 => .fq6,
+         else => error.UnsupportedFitqCode,
+     };

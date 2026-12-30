@@ -1,0 +1,13 @@
+diff --git a/zig/src/families/qwen4/config.zig b/zig/src/families/qwen4/config.zig
+index 7ee53e9bf..bf6d3628c 100644
+--- a/zig/src/families/qwen4/config.zig
++++ b/zig/src/families/qwen4/config.zig
+@@ -109,7 +109,7 @@ pub fn parse(a: std.mem.Allocator, bytes: []const u8, p: *Problem) !Config {
+         "bos_token_id",         "pad_token_id",        "tie_word_embeddings",
+         "image_token_id",       "video_token_id",      "vision_start_token_id",
+         "vision_end_token_id",  "language_model_only", "loop4hc",
+-        "hc_cascade",
++        "hc_cascade", "use_cache",
+     }, p);
+     try f.known(text, &.{
+         "model_type",                      "architectures",                "torch_dtype",           "dtype",                              "transformers_version",    "_name_or_path",         "_commit_hash",

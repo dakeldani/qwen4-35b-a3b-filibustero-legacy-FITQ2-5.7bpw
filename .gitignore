@@ -1,0 +1,6 @@
+.env
+models/
+TensorFold/
+zig-out/
+*.log
+.DS_Store
