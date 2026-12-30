@@ -81,13 +81,13 @@ These variables are Qwen4-specific. They are not a generic FITQ2 interface.
 
 | Mode | Parallel | Context | Draft vocab | Embedding residency |
 |---|---:|---:|---:|---|
-| `balanced` | 4 | 8192 | 98592 | auto |
+| `balanced` | 4 | 524288 | 98592 | auto |
 | `single` | 1 | 8192 | 98592 | auto |
 | `math` | 1 | 8192 | 65536 | auto |
 | `batch` | 16 | 8192 | 98592 | auto |
 | `low-vram` | 4 | 65536 | 98592 | host |
 
-All values can be overridden with environment variables. The template makes the mode defaults explicit and requires a drafter; it does not carry over the reference's `plain` fallback or its benchmark claims.
+All values can be overridden with environment variables. The template makes the mode defaults explicit and requires a drafter; it does not carry over the reference's `plain` fallback or its benchmark claims. The `balanced` default is 524288 (512K) tokens for 4 streams: Qwen4 uses 23,680 B/token/stream of KV+index state, so 4 streams at 512K need ~49.7 GiB of KV on top of 43.6 GiB of weights and ~0.74 GiB for the drafter (~94 GiB before activation scratch, inside GB10's ~109.5 GiB admission grant). The model's `max_position_embeddings` is 1,048,576, but 4 streams cannot reach 1M on 123 GiB unified; use `MODE=single` / `PARALLEL=1` for longer windows.
 
 ## 4. Intentional template differences
 

@@ -29,7 +29,7 @@ RESIDENCY_DEFAULT=auto
 case "$MODE" in
   balanced)
     PARALLEL="${PARALLEL:-4}"
-    CONTEXT="${CONTEXT:-8192}"
+    CONTEXT="${CONTEXT:-524288}"
     VOCAB=98592
     ;;
   single)

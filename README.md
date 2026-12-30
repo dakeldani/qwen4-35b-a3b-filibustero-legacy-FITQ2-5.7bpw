@@ -28,6 +28,8 @@ Full card: https://huggingface.co/dakeldani/qwen4-35b-a3b-filibustero-legacy-FIT
 | DFlash2 drafter (0.74G) | `models/dflash2-radixark-bf16` |
 | Environment | `.env` (`HOST=0.0.0.0`, `PORT=9000`, `MODEL_NAME=tofu`, `TF_QWEN4_DFLASH_VOCAB=0`) |
 
+Default context: `MODE=balanced` serves `PARALLEL=4` with `CONTEXT=524288` (512K). Qwen4 uses 23,680 B/token/stream of KV+index state, so 4 streams at 512K need ~49.7 GiB KV plus 43.6 GiB weights and ~0.74 GiB drafter (~94 GiB before activation scratch, inside GB10's ~109.5 GiB admission grant); 1M is only reachable with `PARALLEL=1`. Override by setting `CONTEXT=<tokens>` in `.env`.
+
 ## Setup (from scratch)
 
 1. Clone this repo (`https://github.com/dakeldani/qwen4-35b-a3b-filibustero-legacy-FITQ2-5.7bpw`) into your serving directory.
